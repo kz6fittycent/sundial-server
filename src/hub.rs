@@ -337,10 +337,23 @@ impl Hub {
                 last_seen: h.last_seen,
                 waiting: h.queue.len(),
                 results: h.results.clone(),
-                status: h.status.clone(),
+                status: h.status.clone().map(|s| with_waiting(s, &h.queue)),
             })
             .collect()
     }
+}
+
+/// Limits still on their way to the computer show as set: its last status has the old
+/// ones, and a parent who sees those thinks the change was lost.
+fn with_waiting(mut s: AdminResponse, queue: &[Command]) -> AdminResponse {
+    for c in queue {
+        if let AdminRequest::SetPolicy { user, policy, .. } = &c.req
+            && let Some(u) = s.users.iter_mut().find(|u| u.name == *user)
+        {
+            u.policy = policy.clone();
+        }
+    }
+    s
 }
 
 fn valid_machine(m: &str) -> Option<String> {
@@ -419,6 +432,46 @@ mod tests {
         assert!(h.current(&id, n));
         assert!(h.revoke(&id));
         assert!(!h.current(&id, n) && !h.check(&id, &tok));
+    }
+
+    #[test]
+    fn waiting_limits_show_as_set() {
+        use sundial_core::config::{PolicyUpdate, Window};
+        let policy = |end: u32| PolicyUpdate {
+            session_minutes: 60,
+            break_minutes: 120,
+            warn_minutes: 5,
+            action: Default::default(),
+            days: [Some(Window { start: 480, end }); 7],
+        };
+        let user = serde_json::json!({
+            "name": "kid", "verdict": {"state": "allowed", "until": null, "limit": null},
+            "summary": "", "used_secs": 0, "session_secs": 0, "break_secs": 0,
+            "break_until": null, "allow_until": null, "block": null, "today_active_secs": 0,
+            "schedule_today": "", "sessions": [], "deadline": null, "policy": policy(1260),
+            "track_activity": true, "tracking": "ok", "tracking_source": null,
+            "now_doing": null, "activity_today": [], "activity_week": []
+        });
+        let status = AdminResponse {
+            users: vec![serde_json::from_value(user).unwrap()],
+            ..Default::default()
+        };
+        let h = hub("waiting");
+        let c = h.new_code(None, 0);
+        let (id, _) = h.pair(&c.secret, "pc", None, 0).unwrap();
+        h.status(&id, status, 0);
+        let shown = |h: &Hub| h.list(1)[0].status.clone().unwrap().users[0].policy.clone();
+        assert_eq!(shown(&h), policy(1260));
+        let set = AdminRequest::SetPolicy {
+            user: "kid".into(),
+            by: "mom".into(),
+            policy: policy(1320),
+        };
+        h.enqueue(&id, set, 0).unwrap();
+        assert_eq!(shown(&h), policy(1320), "the waiting change shows");
+        let cmd = h.queued(&id, 1)[0].id.clone();
+        h.ack(&id, &cmd, false, "no".into(), 1);
+        assert_eq!(shown(&h), policy(1260), "a refused change doesn't");
     }
 
     #[test]
