@@ -212,6 +212,9 @@ async fn run(dir: PathBuf, listen: Option<SocketAddr>) -> Result<()> {
     std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;
     let cfg = config::Config::load(&dir.join("server.toml"))?;
     let listen = listen.unwrap_or(cfg.listen);
+    // ring has no post-quantum key exchange (rustls 0.23.48 deprecates it for that);
+    // moving to aws-lc-rs is a separate decision (C build in every package).
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     let name = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
     let name = match name.trim() {
