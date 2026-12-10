@@ -1,7 +1,7 @@
 [package]
 name = "sundial-server"
 description = "Parent web server for Sundial computers"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 # Ubuntu 26.04's Rust, which builds the PPA packages; cargo update stays within it.
 rust-version = "1.93"
