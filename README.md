@@ -35,6 +35,8 @@ Setup, and adding a computer:
 
 ## Build
 
+Rust 1.93 or newer:
+
 ```sh
 git clone https://github.com/kz6fittycent/sundial-server
 cd sundial-server
@@ -47,6 +49,10 @@ Then open `https://<server>:8461/` from your home network. The first visit sets 
 ## Versions
 
 Versions are `x.y.z`. Releases count in threes: 0.1.0, 0.1.1, 0.1.2, then 0.2.0.
+
+### Releasing
+
+`devbox tools/bump_version.sh` (or plain `tools/bump_version.sh` with Rust installed), commit and push to master. The Packages workflow then builds the `.deb` (Ubuntu 26.04) and `.rpm` (Fedora 45), publishes GitHub release vX.Y.Z and uploads the source package to `ppa:jimmy-tigert/sundial`. Every other push to master builds and signs them as a dry run, publishing nothing. `rust-version` (1.93, Ubuntu 26.04's Rust) keeps `cargo update` within what the PPA can build.
 
 More in the [wiki](https://github.com/kz6fittycent/sundial-server/wiki).
 
