@@ -2,7 +2,16 @@
 
 The optional parent server for [Sundial](https://github.com/kz6fittycent/sundial), which sets screen time limits on Linux computers. The child's computer connects out to the server, so parents can see and change things wherever the child is. Limits keep working when the server can't be reached.
 
-> **Work in progress.** The snap is in the candidate channel (`sudo snap install sundial-server --channel candidate`). Let's Encrypt certificates are planned; the server uses a self-signed certificate today. The child's computer needs Sundial's `two-snaps` branch, not a released version.
+> **Work in progress.** Let's Encrypt certificates are planned; the server uses a self-signed certificate today. The kid's computer needs [Sundial](https://github.com/kz6fittycent/sundial) 0.3.2 or later.
+
+## Install
+
+- **Ubuntu 26.04**: `sudo add-apt-repository ppa:jimmy-tigert/sundial && sudo apt install sundial-server`
+  (or the `.deb` from the [releases page](https://github.com/kz6fittycent/sundial-server/releases))
+- **Fedora 45**: the `.rpm` from the [releases page](https://github.com/kz6fittycent/sundial-server/releases): `sudo dnf install ./sundial-server-*.rpm` (open TCP port 8461 if firewalld is on)
+- **Anywhere with snapd**: `sudo snap install sundial-server --channel candidate`
+
+Then open `https://<this computer>:8461/` on the home network and set up the parents.
 
 ## Screenshots
 
