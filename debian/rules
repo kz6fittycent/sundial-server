@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+# Rust crates come from vendor/ in the source tarball: Launchpad builders have no
+# network. tools/deb-source.sh makes that tarball.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	mkdir -p $(CARGO_HOME)
+	sed 's|^directory = "vendor"|directory = "$(CURDIR)/vendor"|' .cargo-vendor.toml > $(CARGO_HOME)/config.toml
+	# dpkg-source drops the crates' *.orig files on unpacking, so stop Cargo checking
+	# per-file checksums (as Debian's own Rust packages do); the crate hash stays.
+	sed -i 's/"files":{[^}]*}/"files":{}/' vendor/*/.cargo-checksum.json
+
+override_dh_auto_build:
+	cargo build --release --offline --locked
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --release --offline --locked
+endif
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/sundial-server debian/sundial-server/usr/bin/sundial-server
+
+# Release builds are stripped by Cargo (profile.release strip = true).
+override_dh_dwz:
+
+override_dh_auto_clean:
+	rm -rf target $(CARGO_HOME)

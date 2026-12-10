@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = purge ]; then
+	# Parent logins, paired computers, certificate and history.
+	rm -rf /var/lib/sundial-server
+fi
+
+#DEBHELPER#

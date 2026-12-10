@@ -1,0 +1,18 @@
+[Unit]
+Description=Sundial Server (parent web page for Sundial computers)
+Documentation=https://github.com/kz6fittycent/sundial-server/wiki
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/sundial-server run
+Restart=always
+RestartSec=5
+StateDirectory=sundial-server
+StateDirectoryMode=0700
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

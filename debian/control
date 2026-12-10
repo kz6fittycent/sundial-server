@@ -1,0 +1,25 @@
+Source: sundial-server
+Section: admin
+Priority: optional
+Maintainer: kz6fittycent <jimmy.tigert@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.85),
+               rustc (>= 1.85)
+Standards-Version: 4.7.0
+Homepage: https://github.com/kz6fittycent/sundial-server
+Vcs-Browser: https://github.com/kz6fittycent/sundial-server
+Vcs-Git: https://github.com/kz6fittycent/sundial-server.git
+Rules-Requires-Root: no
+
+Package: sundial-server
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, systemd
+Description: manage Sundial screen time limits from anywhere
+ The optional parent server for Sundial, which sets screen time limits on
+ Linux computers. The kid's computer connects out to this server, so parents
+ can see time left and activity, give or take time, lock, and change hours
+ from a web page, wherever the kid is. Limits keep working when the server
+ can't be reached.
+ .
+ After installing, open https://<this computer>:8461/ in a browser on the
+ home network and set up the parents.
