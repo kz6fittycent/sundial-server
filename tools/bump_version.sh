@@ -4,8 +4,10 @@
 # 2026-10-22). The snap's version is exactly this version, and
 # security-rebuild.yml finds a release's commit by it, so bump once per
 # release, in the commit that is pushed to main.
-#   tools/bump_version.sh          # from the repo root; prints old -> new
+#   devbox tools/bump_version.sh   # from the repo root; prints old -> new
 #   tools/bump_version.sh --check  # only print what the next version would be
+# Pushing that commit to master releases it: .github/workflows/packages.yml
+# publishes GitHub release vX.Y.Z and uploads to the PPA.
 set -euo pipefail
 
 current="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
@@ -22,5 +24,10 @@ if [[ "${1:-}" == "--check" ]]; then
 fi
 
 sed -i "0,/^version = \"${current}\"/s//version = \"${next}\"/" Cargo.toml
+# A snap that states its version (Sundial's) moves with it; adopt-info snaps
+# (Sundial Server's) read Cargo.toml themselves.
+if [[ -f snap/snapcraft.yaml ]] && grep -q "^version: '${current}'" snap/snapcraft.yaml; then
+    sed -i "s/^version: '${current}'/version: '${next}'/" snap/snapcraft.yaml
+fi
 cargo update --workspace --quiet
 echo "$current -> $next"
